@@ -98,6 +98,19 @@ main label>input,main label>select,main label>textarea,main .sku-input-wrap,main
 #scan svg,#historyScan svg{width:28px;height:24px;display:block}
 #scan:hover,#historyScan:hover{background:#9af5df}
 #scan:focus-visible,#historyScan:focus-visible{outline:2px solid white;outline-offset:2px}
+
+/* Title formatting and suggested marketplace title length. */
+.title-options{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+#shopifyFields .title-case-toggle,#editDialog .title-case-toggle{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:12px;color:#a8becb;cursor:pointer}
+#shopifyFields .title-case-toggle input,#editDialog .title-case-toggle input{appearance:none;position:relative;flex:0 0 34px;width:34px;height:20px;min-height:20px;margin:0;padding:0;border:1px solid #607887;border-radius:999px;background:#314754;cursor:pointer}
+.title-case-toggle input:before{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#c8d8e2;transition:transform .15s}
+#shopifyFields .title-case-toggle input:checked,#editDialog .title-case-toggle input:checked{background:#65e0c6;border-color:#65e0c6}
+.title-case-toggle input:checked:before{transform:translateX(14px);background:#09261f}
+.title-case-toggle input:focus-visible{outline:2px solid white;outline-offset:3px}
+.title-count{flex-shrink:0;font-size:12px;color:#a8becb;font-variant-numeric:tabular-nums}
+.title-count.over-limit{color:#ffda9f;font-weight:700}
+.title-guide{display:block;margin-top:8px;font-size:11px;line-height:1.6;color:#8da5b4;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.title-case-toggle input:before{transition:none}}
 </style>
 </head>
 <body>
@@ -111,7 +124,7 @@ main label>input,main label>select,main label>textarea,main .sku-input-wrap,main
   <div id="sequenceError" role="status"></div>
   <div id="standardFields" class="fields"><label>Width<input id="width" type="number" min="0" step="any" inputmode="decimal"></label><label>Height<input id="height" type="number" min="0" step="any" inputmode="decimal"></label></div>
   <section id="stagedSection" hidden><p id="stagedCount" class="small"></p><div id="stagedPhotos" class="photo-strip"></div></section><section id="unsavedSection" hidden><h2>Unsaved items</h2><div id="unsavedItems"></div></section>
-  <section id="shopifyFields" hidden><div class="product-heading"><h2>Simple product</h2><button id="saveProduct" type="button" aria-label="Save product and start next product" title="Save and next">✓</button></div><label>Product title<input id="p-title" autocomplete="off" placeholder="Product title"></label><div class="fields"><label>Price<input id="p-price" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Quantity<input id="p-quantity" type="number" min="0" step="1" inputmode="numeric"></label></div><label>Description<textarea id="p-description" rows="3"></textarea></label><div class="fields"><label>Vendor<input id="p-vendor"></label><label>Product type<input id="p-type"></label></div><label>Tags<input id="p-tags" placeholder="vintage, lighting"></label><div class="fields"><label>Weight (grams)<input id="p-weight" type="number" min="0" step="1" inputmode="numeric"></label><label>Status<select id="p-status"><option value="draft">Draft</option><option value="active">Active</option><option value="archived">Archived</option></select></label></div><p class="small">Handle: <span id="productHandle">—</span></p><div class="row shopify-actions"><button id="exportShopify" type="button">Export Shopify CSV</button><button id="uploadTemplate" type="button">Update CSV template</button></div><div id="shopifyStatus" role="status"></div></section>
+  <section id="shopifyFields" hidden><div class="product-heading"><h2>Simple product</h2><button id="saveProduct" type="button" aria-label="Save product and start next product" title="Save and next">✓</button></div><div class="product-title-field"><label>Product title<input id="p-title" autocomplete="off" autocapitalize="off" placeholder="Product title" aria-describedby="p-title-count p-title-guide"></label><div class="title-options"><label class="title-case-toggle"><input id="p-title-case" type="checkbox" role="switch"> Capitalize Each Word</label><span id="p-title-count" class="title-count" aria-live="polite" aria-atomic="true">0 / 80</span></div><small id="p-title-guide" class="title-guide">Brand • Gender • Item Type • Style/Model • Material/Pattern • Color • Size • Extra</small></div><div class="fields"><label>Price<input id="p-price" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Quantity<input id="p-quantity" type="number" min="0" step="1" inputmode="numeric"></label></div><label>Description<textarea id="p-description" rows="3"></textarea></label><div class="fields"><label>Vendor<input id="p-vendor"></label><label>Product type<input id="p-type"></label></div><label>Tags<input id="p-tags" placeholder="vintage, lighting"></label><div class="fields"><label>Weight (grams)<input id="p-weight" type="number" min="0" step="1" inputmode="numeric"></label><label>Status<select id="p-status"><option value="draft">Draft</option><option value="active">Active</option><option value="archived">Archived</option></select></label></div><p class="small">Handle: <span id="productHandle">—</span></p><div class="row shopify-actions"><button id="exportShopify" type="button">Export Shopify CSV</button><button id="uploadTemplate" type="button">Update CSV template</button></div><div id="shopifyStatus" role="status"></div></section>
   <div id="photoSaveError" hidden><p id="photoSaveMessage" role="alert"></p><button id="retryPhotoSave">Retry save</button><button id="discardPhoto">Discard photo</button></div>
   <div id="message" role="status"></div>
  </section>
@@ -129,7 +142,7 @@ main label>input,main label>select,main label>textarea,main .sku-input-wrap,main
  <div id="historyList"></div><div id="historyFooter" class="row"><button id="retryHistory" hidden>Retry</button><button id="loadMore" hidden>Load more</button><button id="refreshHistory">Refresh</button></div>
 </section>
 <section id="settings" aria-label="Settings" hidden><h2>Settings</h2><form id="settingsForm"><label class="mode-label">Template<select id="mode"><option value="standard">Standard</option><option value="shopify">Shopify</option></select></label><label>Filename template<input id="template" required></label><p class="small">Tokens: {sku}, {seq}, {seq:02}, {w}, {h}, {date}, {time}. Date: YYYYMMDD; time: HHmmss. Dimensions never change names unless included here. If the template omits {seq} or {seq:02}, a sequence suffix such as _03 is added automatically.</p><label>Maximum photo edge (pixels)<input id="photoMaxEdge" type="number" min="320" max="6000" step="1" inputmode="numeric" required></label><p class="small">Photos keep the camera’s original proportions and are resized and compressed before upload or download. Smaller photos are not enlarged.</p><label>Apps Script web app URL<input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec"></label><label>Token<input id="token" type="password" autocomplete="off"></label><label>Upload Worker URL<input id="workerUrl" type="url" placeholder="https://inventory-upload.product-analyzer.workers.dev"></label><label>Upload token<input id="uploadToken" type="password" autocomplete="off"></label><label>JPEG quality (0.5–1)<input id="jpegQuality" type="number" min="0.5" max="1" step="0.01" required></label><label class="download-option"><input id="downloadCopy" type="checkbox"> Also download a copy to this phone</label><p class="small">Shopify photos stay on this phone until you tap ✓. Standard photos upload immediately. Keep this page open for uploads to finish.</p><section id="uploadProblems"><h2>Upload problems</h2><p id="uploadStatus" role="status"></p><div id="failedUploads"></div></section><label>Image host base URL<input id="imageBase" type="url" placeholder="https://images.lalocasanova.com"></label><p class="small">New photos use base URL + / + filename in the Shopify sheet. Leave blank to save filenames only. Existing imageUrl cells remain editable in Google Sheets and are never rebuilt during export.</p><p class="small">Credentials, counters and pending rows stay in this browser. Keep this tab open for offline capture; loading the app offline is not guaranteed. Downloads are controlled by Chrome settings.</p><div class="row"><button type="submit">Save settings</button><button type="button" id="cancelSettings">Cancel</button></div></form></section>
-<dialog id="editDialog"><h2 id="editHeading">Edit dimensions</h2><div id="editIdentity" class="readonly"></div><p id="editNotice" class="small"></p><form id="editForm"><div id="editDimensions" class="fields"><label>Width<input id="editWidth" type="number" min="0" step="any"></label><label>Height<input id="editHeight" type="number" min="0" step="any"></label></div><div id="editProductFields" hidden><label>Product title<input id="e-title" autocomplete="off" placeholder="Product title"></label><div class="fields"><label>Price<input id="e-price" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Quantity<input id="e-quantity" type="number" min="0" step="1" inputmode="numeric"></label></div><label>Description<textarea id="e-description" rows="3"></textarea></label><div class="fields"><label>Vendor<input id="e-vendor"></label><label>Product type<input id="e-type"></label></div><label>Tags<input id="e-tags" placeholder="vintage, lighting"></label><div class="fields"><label>Weight (grams)<input id="e-weight" type="number" min="0" step="1" inputmode="numeric"></label><label>Status<select id="e-status"><option value="draft">Draft</option><option value="active">Active</option><option value="archived">Archived</option></select></label></div></div><p id="editError" role="alert"></p><div class="row"><button id="saveEdit" type="submit">Save</button><button id="deleteEntry" type="button">Delete</button><button id="cancelEdit" type="button">Close</button></div></form></dialog>
+<dialog id="editDialog"><h2 id="editHeading">Edit dimensions</h2><div id="editIdentity" class="readonly"></div><p id="editNotice" class="small"></p><form id="editForm"><div id="editDimensions" class="fields"><label>Width<input id="editWidth" type="number" min="0" step="any"></label><label>Height<input id="editHeight" type="number" min="0" step="any"></label></div><div id="editProductFields" hidden><div class="product-title-field"><label>Product title<input id="e-title" autocomplete="off" autocapitalize="off" placeholder="Product title" aria-describedby="e-title-count e-title-guide"></label><div class="title-options"><label class="title-case-toggle"><input id="e-title-case" type="checkbox" role="switch"> Capitalize Each Word</label><span id="e-title-count" class="title-count" aria-live="polite" aria-atomic="true">0 / 80</span></div><small id="e-title-guide" class="title-guide">Brand • Gender • Item Type • Style/Model • Material/Pattern • Color • Size • Extra</small></div><div class="fields"><label>Price<input id="e-price" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Quantity<input id="e-quantity" type="number" min="0" step="1" inputmode="numeric"></label></div><label>Description<textarea id="e-description" rows="3"></textarea></label><div class="fields"><label>Vendor<input id="e-vendor"></label><label>Product type<input id="e-type"></label></div><label>Tags<input id="e-tags" placeholder="vintage, lighting"></label><div class="fields"><label>Weight (grams)<input id="e-weight" type="number" min="0" step="1" inputmode="numeric"></label><label>Status<select id="e-status"><option value="draft">Draft</option><option value="active">Active</option><option value="archived">Archived</option></select></label></div></div><p id="editError" role="alert"></p><div class="row"><button id="saveEdit" type="submit">Save</button><button id="deleteEntry" type="button">Delete</button><button id="cancelEdit" type="button">Close</button></div></form></dialog>
 <!-- One pinned scanner dependency; manual entry and camera fallback survive a CDN failure. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js" onerror="window.scannerLoadFailed=true"></script>
 <script src="facebook-categories.js"></script>
@@ -139,7 +152,7 @@ main label>input,main label>select,main label>textarea,main .sku-input-wrap,main
 'use strict';
 // CONFIG
 const KEY='inventory-camera-v1', $=id=>document.getElementById(id);
-const defaults={template:'{sku}_{seq:02}',url:'',token:'',sku:'',width:'',height:'',lastSync:0,workerUrl:'',uploadToken:'',jpegQuality:0.85,downloadCopy:true,committedSeq:{},sheetLastSeq:{},imageBase:'',photoMaxEdge:2500,mode:'standard',products:{},historyByMode:{},counters:{},used:[],savedPairs:[],queue:[],history:[],last:''};
+const defaults={capitalizeTitles:false,template:'{sku}_{seq:02}',url:'',token:'',sku:'',width:'',height:'',lastSync:0,workerUrl:'',uploadToken:'',jpegQuality:0.85,downloadCopy:true,committedSeq:{},sheetLastSeq:{},imageBase:'',photoMaxEdge:2500,mode:'standard',products:{},historyByMode:{},counters:{},used:[],savedPairs:[],queue:[],history:[],last:''};
 // STATE — never discard filename reservations, including after sheet deletion.
 let state;try{state={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{state={...defaults}}
 state.historyByMode.standard ||= state.history;
@@ -576,12 +589,49 @@ for(const prefix of ['p-','e-']){
  categoryLabel.after(conditionLabel);
 }
 const PRODUCT_FIELDS=['title','description','price','vendor','type','tags','quantity','weight','status','facebookCategory','facebookCondition'];
+const TITLE_CHARACTER_TARGET=80;
+state.capitalizeTitles=state.capitalizeTitles===true;
+function capitalizeTitleWords(value){
+ // Preserve the rest of each word, including brand casing and acronyms.
+ return String(value).replace(/(^|[^\p{L}\p{N}'’])(\p{L})/gu,(_,separator,letter)=>separator+letter.toUpperCase());
+}
+function capitalizeTitleInput(field){
+ const previous=field.value,next=capitalizeTitleWords(previous);
+ if(next===previous)return;
+ const start=field.selectionStart,end=field.selectionEnd,direction=field.selectionDirection;
+ field.value=next;
+ if(start!==null&&end!==null)field.setSelectionRange(capitalizeTitleWords(previous.slice(0,start)).length,capitalizeTitleWords(previous.slice(0,end)).length,direction||'none');
+}
+function updateTitleCounter(prefix){
+ const length=Array.from($(prefix+'title').value).length,counter=$(prefix+'title-count');
+ counter.textContent=length+' / '+TITLE_CHARACTER_TARGET;
+ counter.classList.toggle('over-limit',length>TITLE_CHARACTER_TARGET);
+ counter.setAttribute('aria-label',length+' of '+TITLE_CHARACTER_TARGET+' characters');
+}
+for(const prefix of ['p-','e-']){
+ const field=$(prefix+'title'),toggle=$(prefix+'title-case');
+ toggle.checked=state.capitalizeTitles;
+ // Register before productInput so the saved value uses the displayed capitalization.
+ field.addEventListener('input',event=>{
+  if(state.capitalizeTitles&&!event.isComposing)capitalizeTitleInput(field);
+  updateTitleCounter(prefix);
+ });
+ field.addEventListener('compositionend',()=>field.dispatchEvent(new Event('input',{bubbles:true})));
+ toggle.addEventListener('change',()=>{
+  state.capitalizeTitles=toggle.checked;
+  for(const otherPrefix of ['p-','e-'])$(otherPrefix+'title-case').checked=state.capitalizeTitles;
+  persist();
+  if(state.capitalizeTitles){capitalizeTitleInput(field);field.dispatchEvent(new Event('input',{bubbles:true}))}
+ });
+ updateTitleCounter(prefix);
+}
+
 function currentProduct(sku=state.sku){return state.products[sku]||{title:'',description:'',price:'',vendor:'',type:'',tags:'',quantity:'1',weight:'',status:'draft',handle:'',locked:false}}
 function hasPendingProduct(sku){return !!state.products[sku]?.dirty||uploadPhotos.some(photo=>photo.mode==='shopify'&&photo.sku===sku&&photo.state==='staged')||state.queue.some(r=>r.mode==='shopify'&&r.sku===sku)}
 function slugTitle(title){return title.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,180).replace(/-$/,'')||'product'}
 function localHandle(sku,title){const p=currentProduct(sku);if(p.locked&&p.handle)return p.handle;const base=slugTitle(title);let handle=base,n=2;while(Object.entries(state.products).some(([key,p])=>key!==sku&&p.handle===handle))handle=base+'-'+n++;return handle}
 function readProduct(prefix){const p={};for(const key of PRODUCT_FIELDS)p[key]=$(prefix+key).value.trim();return p}
-function fillProduct(prefix,p){for(const key of PRODUCT_FIELDS)$(prefix+key).value=p[key]??(key==='status'?'draft':key==='quantity'?'1':'')}
+function fillProduct(prefix,p){for(const key of PRODUCT_FIELDS)$(prefix+key).value=p[key]??(key==='status'?'draft':key==='quantity'?'1':'');updateTitleCounter(prefix)}
 function renderHandle(){$('productHandle').textContent=currentProduct().handle||'—'}
 function renderProduct(){fillProduct('p-',currentProduct());renderHandle()}
 function validateProduct(p,sku=state.sku){if(!String(sku).trim()){toast('Enter or scan a SKU first.');return false}if(!p.title){toast('Enter a product title.');return false}for(const key of ['price','quantity','weight'])if(p[key]!==''&&(!Number.isFinite(Number(p[key]))||Number(p[key])<0||(['quantity','weight'].includes(key)&&!Number.isInteger(Number(p[key]))))){toast('Enter a valid '+key+'.');return false}return true}
